@@ -1,12 +1,10 @@
 class Solution {
 public:
     vector<int> parent, rank1;
-
     int find(int x) {
         if (parent[x] == x) return x;
         return parent[x] = find(parent[x]);
     }
-
     void unite(int x, int y) {
         x = find(x);
         y = find(y);
@@ -21,7 +19,6 @@ public:
             rank1[x]++;
         }
     }
-
     string smallestStringWithSwaps(string s, vector<vector<int>>& pairs) {
         int n = s.size();
         parent.resize(n);
