@@ -1,4 +1,3 @@
-
 class Solution {
 public:
     int count(vector<vector<int>>& grid) {
