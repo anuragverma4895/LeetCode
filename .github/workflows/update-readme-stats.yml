@@ -1,0 +1,123 @@
+name: Update README Statistics
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-readme-statistics
+  cancel-in-progress: false
+
+jobs:
+  update-statistics:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Recalculate repository statistics
+        shell: bash
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+
+          problem_dirs = [
+              path for path in Path(".").iterdir()
+              if path.is_dir() and re.match(r"^\\d+-", path.name)
+          ]
+
+          extensions = {
+              "C++ solution files": ".cpp",
+              "Python solution files": ".py",
+              "Java solution files": ".java",
+              "C solution files": ".c",
+              "SQL solution files": ".sql",
+          }
+
+          counts = {}
+          for label, extension in extensions.items():
+              counts[label] = sum(
+                  1
+                  for problem_dir in problem_dirs
+                  for source in problem_dir.rglob(f"*{extension}")
+                  if source.is_file()
+              )
+
+          rows = [
+              "| Metric | Count |",
+              "|:--|--:|",
+              f"| **Problem folders** | **{len(problem_dirs)}** |",
+          ]
+          rows.extend(
+              f"| {label} | {count} |"
+              for label, count in counts.items()
+          )
+
+          badge = (
+              f'<img src="https://img.shields.io/badge/Problems-{len(problem_dirs)}'
+              f'-orange?style=for-the-badge&logo=leetcode&logoColor=black" '
+              f'alt="{len(problem_dirs)} problem folders" />'
+          )
+
+          readme_path = Path("README.md")
+          readme = readme_path.read_text(encoding="utf-8")
+
+          def replace_block(content, start_marker, end_marker, replacement):
+              start = content.find(start_marker)
+              end = content.find(end_marker)
+
+              if start == -1 or end == -1 or end < start:
+                  raise RuntimeError(
+                      f"README markers not found: {start_marker}, {end_marker}"
+                  )
+
+              content_start = start + len(start_marker)
+              newline = chr(10)
+              return (
+                  content[:content_start]
+                  + newline
+                  + replacement
+                  + newline
+                  + content[end:]
+              )
+
+          readme = replace_block(
+              readme,
+              "<!-- PROBLEM_COUNT_BADGE_START -->",
+              "<!-- PROBLEM_COUNT_BADGE_END -->",
+              badge,
+          )
+          readme = replace_block(
+              readme,
+              "<!-- REPO_STATS_START -->",
+              "<!-- REPO_STATS_END -->",
+              chr(10).join(rows),
+          )
+
+          readme_path.write_text(readme, encoding="utf-8")
+          print(f"Problem folders: {len(problem_dirs)}")
+          for label, count in counts.items():
+              print(f"{label}: {count}")
+          PY
+
+      - name: Commit updated statistics
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if git diff --quiet -- README.md; then
+            echo "README statistics are already up to date."
+            exit 0
+          fi
+
+          git add README.md
+          git commit -m "chore: refresh README statistics"
+          git push origin HEAD:main
