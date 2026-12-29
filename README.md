@@ -12,7 +12,7 @@
   </a>
   <img src="https://img.shields.io/badge/Languages-C%2B%2B%20%7C%20Python%20%7C%20Java%20%7C%20C%20%7C%20SQL-276DC3?style=for-the-badge" alt="C++, Python, Java, C and SQL" />
   <!-- PROBLEM_COUNT_BADGE_START -->
-<img src="https://img.shields.io/badge/Problems-555-orange?style=for-the-badge&logo=leetcode&logoColor=black" alt="555 problem folders" />
+<img src="https://img.shields.io/badge/Problems-556-orange?style=for-the-badge&logo=leetcode&logoColor=black" alt="556 problem folders" />
 <!-- PROBLEM_COUNT_BADGE_END -->
 </p>
 
@@ -37,8 +37,8 @@ The statistics are generated from the repository itself. Problem folders are cou
 <!-- REPO_STATS_START -->
 | Metric | Count |
 |:--|--:|
-| **Problem folders** | **555** |
-| C++ solution files | 457 |
+| **Problem folders** | **556** |
+| C++ solution files | 458 |
 | Python solution files | 42 |
 | Java solution files | 4 |
 | C solution files | 1 |
